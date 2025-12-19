@@ -1,0 +1,138 @@
+
+╔═══════════════════════════════════════════════════════════════════════════╗
+║                   SHORT ANSWER ANALYSIS - QUICK REFERENCE                 ║
+╚═══════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ BASIC USAGE                                                             │
+└─────────────────────────────────────────────────────────────────────────┘
+
+from short_answer_analyzer import main
+
+results, model_stats = main(
+    input_file='your_data.jsonl',
+    output_dir='./results'
+)
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ KEY METRICS & INTERPRETATION                                            │
+└─────────────────────────────────────────────────────────────────────────┘
+
+METRIC                  RANGE    EXCELLENT   GOOD      FAIR      POOR
+─────────────────────────────────────────────────────────────────────────
+Semantic Similarity     0-1      >0.9        0.8-0.9   0.7-0.8   <0.7
+BERTScore F1           0-1      >0.9        0.8-0.9   0.7-0.8   <0.7
+ROUGE-1 F1             0-1      >0.8        0.6-0.8   0.4-0.6   <0.4
+Token F1               0-1      >0.8        0.6-0.8   0.4-0.6   <0.4
+Exact Match            0/1      1           -         -         0
+
+Consistency (Std Dev)           <0.05       0.05-0.10 0.10-0.15 >0.15
+Coefficient of Variation        <10%        10-20%    20-30%    >30%
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ RESEARCH FOUNDATION                                                     │
+└─────────────────────────────────────────────────────────────────────────┘
+
+✓ Sentence-BERT         Reimers & Gurevych (2019) - EMNLP
+✓ BERTScore            Zhang et al. (2020) - ICLR
+✓ ROUGE                Lin (2004) - ACL Workshop
+✓ BLEU                 Papineni et al. (2002) - ACL
+✓ Token F1             SQuAD Benchmark Standard
+✓ Statistical Tests    Cohen's Kappa, Fleiss' Kappa, Effect Sizes
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ OUTPUT FILES                                                            │
+└─────────────────────────────────────────────────────────────────────────┘
+
+1. question_level_analysis.csv    → Per-question aggregates (30 runs)
+2. individual_runs_details.csv    → Every single run metrics
+3. model_overall_summary.json     → Model-level statistics
+4. analysis_report.txt            → Human-readable summary
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ ADVANCED FEATURES                                                       │
+└─────────────────────────────────────────────────────────────────────────┘
+
+from advanced_analysis import *
+
+# Variability Analysis
+variability_df = analyze_response_variability(question_results)
+
+# Question Difficulty Ranking
+difficulty_df = compare_question_difficulty(question_results)
+
+# Statistical Significance
+sig_test = statistical_significance_test(scores1, scores2)
+
+# Visualizations
+create_visualizations(question_results, './plots')
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ METRIC SELECTION GUIDE                                                  │
+└─────────────────────────────────────────────────────────────────────────┘
+
+USE CASE                           PRIMARY METRIC        SECONDARY
+───────────────────────────────────────────────────────────────────────
+General semantic understanding     Semantic Similarity   BERTScore F1
+Paraphrase detection              BERTScore F1          Semantic Similarity
+Exact wording important           Token F1              ROUGE-L
+Factual QA                        Exact Match           Token F1
+Multiple valid answers            Semantic Similarity   BERTScore F1
+Creative/open-ended               BERTScore F1          Semantic Similarity
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ STATISTICAL SIGNIFICANCE                                                │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Cohen's d (Effect Size)            Interpretation
+───────────────────────────────────────────────
+< 0.2                              Negligible
+0.2 - 0.5                          Small
+0.5 - 0.8                          Medium
+> 0.8                              Large
+
+P-value Thresholds:
+  p < 0.05  → Statistically significant
+  p < 0.01  → Highly significant
+  p < 0.001 → Very highly significant
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ CONSISTENCY ANALYSIS                                                    │
+└─────────────────────────────────────────────────────────────────────────┘
+
+Low Std Dev (<0.05)    → Model is very consistent
+High Std Dev (>0.15)   → Model output varies significantly
+High CV (>20%)         → High relative variability
+                         → Investigate question or model behavior
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ TROUBLESHOOTING                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+
+ISSUE                              SOLUTION
+───────────────────────────────────────────────────────────────────────
+Out of memory                      Use smaller model: 'all-MiniLM-L6-v2'
+Slow processing                    Enable GPU, process in batches
+Missing NLTK data                  Run: nltk.download('punkt')
+Import errors                      pip install -r requirements.txt
+
+┌─────────────────────────────────────────────────────────────────────────┐
+│ EXAMPLE: COMPARE TWO MODELS                                             │
+└─────────────────────────────────────────────────────────────────────────┘
+
+_, model1 = main('model1.jsonl', './results/model1')
+_, model2 = main('model2.jsonl', './results/model2')
+
+# Extract scores
+m1_score = model1['model_overall_metrics']['mean_semantic_similarity_avg']
+m2_score = model2['model_overall_metrics']['mean_semantic_similarity_avg']
+
+print(f"Model 1: {m1_score:.4f}")
+print(f"Model 2: {m2_score:.4f}")
+print(f"Difference: {abs(m1_score - m2_score):.4f}")
+
+╔═══════════════════════════════════════════════════════════════════════════╗
+║  For full documentation, see README.md                                    ║
+║  For examples, see example_usage.py                                       ║
+║  For advanced features, see advanced_analysis.py                          ║
+╚═══════════════════════════════════════════════════════════════════════════╝
